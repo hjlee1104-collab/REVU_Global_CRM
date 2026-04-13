@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revue Global CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --border2: #252b3a;
+    --accent: #4f7cff;
+    --accent2: #7c5cfc;
+    --green: #22c97a;
+    --yellow: #f5c842;
+    --red: #ff5c6a;
+    --orange: #ff8c42;
+    --text: #e8eaf0;
+    --text2: #8891aa;
+    --text3: #4a5168;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Login Screen ── */
+  #login-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 30% 20%, #1a1f3a 0%, var(--bg) 60%);
+  }
+  .login-box {
+    text-align: center;
+    padding: 60px 48px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    box-shadow: var(--card-shadow), 0 0 80px rgba(79,124,255,0.08);
+    max-width: 420px;
+    width: 90%;
+  }
+  .login-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .login-logo span { color: var(--accent); }
+  .login-sub {
+    color: var(--text2);
+    font-size: 13px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+  .login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(79,124,255,0.35); }
+  .login-btn svg { width: 20px; height: 20px; }
+
+  /* ── App Shell ── */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+
+  /* ── Top Nav ── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    height: 58px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 24px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 2px; }
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { color: var(--accent); background: rgba(79,124,255,0.12); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    background: var(--surface2);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .user-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .sync-btn {
+    padding: 6px 14px;
+    background: rgba(79,124,255,0.12);
+    border: 1px solid rgba(79,124,255,0.25);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .sync-btn:hover { background: rgba(79,124,255,0.2); }
+  .sync-btn.loading { opacity: 0.6; pointer-events: none; }
+
+  /* ── Main Content ── */
+  .main { flex: 1; padding: 24px 28px; }
+
+  /* ── Dashboard ── */
+  .dashboard { display: none; }
+  .dashboard.active { display: block; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .section-title small {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text3);
+    margin-left: 8px;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--border2); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.yellow::before { background: var(--yellow); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.orange::before { background: var(--orange); }
+  .kpi-label { font-size: 11px; color: var(--text2); margin-bottom: 10px; font-weight: 500; letter-spacing: 0.3px; }
+  .kpi-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1;
+  }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+  /* Charts Row */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .bar-item { display: flex; flex-direction: column; gap: 4px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); }
+  .bar-label span:last-child { font-family: 'DM Mono', monospace; color: var(--text); }
+  .bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* Pipeline */
+  .pipeline-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pipeline-stage {
+    flex: 1;
+    min-width: 140px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .pipeline-label { font-size: 11px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+  .pipeline-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .pipeline-sub { font-size: 10px; color: var(--text3); }
+
+  /* ── Lead List ── */
+  #leads-view { display: none; }
+  #leads-view.active { display: block; }
+
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-select, .filter-input {
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 140px;
+  }
+  .filter-select:focus, .filter-input:focus { border-color: var(--accent); }
+  .filter-input { min-width: 220px; }
+  .filter-select option { background: var(--surface2); }
+  .result-count { font-size: 12px; color: var(--text3); margin-left: auto; font-family: 'DM Mono', monospace; }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--text2); }
+  td {
+    padding: 11px 14px;
+    border-top: 1px solid var(--border);
+    color: var(--text2);
+    white-space: nowrap;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  td.bold { color: var(--text); font-weight: 500; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-blue { background: rgba(79,124,255,0.15); color: #7a9fff; }
+  .badge-green { background: rgba(34,201,122,0.15); color: #4dda99; }
+  .badge-yellow { background: rgba(245,200,66,0.15); color: #f5d44a; }
+  .badge-red { background: rgba(255,92,106,0.15); color: #ff8a94; }
+  .badge-gray { background: rgba(255,255,255,0.06); color: var(--text3); }
+  .badge-orange { background: rgba(255,140,66,0.15); color: #ffaa6b; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .page-btn {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .page-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+  /* ── Recontact View ── */
+  #recontact-view { display: none; }
+  #recontact-view.active { display: block; }
+
+  .rct-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .rct-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .rct-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .rct-card.urgent { border-left: 3px solid var(--red); }
+  .rct-card.soon { border-left: 3px solid var(--yellow); }
+  .rct-card.normal { border-left: 3px solid var(--accent); }
+  .rct-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .rct-company { font-size: 14px; font-weight: 700; color: var(--text); }
+  .rct-uid { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .rct-body { display: flex; flex-direction: column; gap: 8px; }
+  .rct-row { display: flex; gap: 8px; align-items: flex-start; }
+  .rct-key { font-size: 11px; color: var(--text3); min-width: 60px; font-weight: 500; padding-top: 2px; }
+  .rct-val { font-size: 12px; color: var(--text2); flex: 1; line-height: 1.5; }
+  .rct-status-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* Loading */
+  .loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    gap: 16px;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--text3); font-size: 13px; }
+
+  /* Error */
+  .error-box {
+    background: rgba(255,92,106,0.08);
+    border: 1px solid rgba(255,92,106,0.25);
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: #ff8a94;
+    font-size: 13px;
+    margin: 20px 0;
+    line-height: 1.6;
+  }
+
+  /* Empty */
+  .empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  @media (max-width: 768px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .topnav { padding: 0 16px; gap: 12px; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Revue <span>Global</span> CRM</div>
+    <div class="login-sub">글로벌본부 영업 현황 관리 시스템</div>
+    <button class="login-btn" onclick="handleLogin()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Google 계정으로 로그인
+    </button>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <nav class="topnav">
+    <div class="nav-logo">Revue <span>Global</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('dashboard')">📊 대시보드</button>
+      <button class="nav-tab" onclick="switchTab('leads')">📋 리드 현황</button>
+      <button class="nav-tab" onclick="switchTab('recontact')">🔁 재컨택</button>
+    </div>
+    <div class="nav-right">
+      <div class="user-badge">
+        <div class="user-dot"></div>
+        <span id="user-name">-</span>
+      </div>
+      <button class="sync-btn" id="sync-btn" onclick="loadAllData()">↻ 새로고침</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- Dashboard -->
+    <div class="dashboard active" id="dashboard-view">
+      <div id="dashboard-content">
+        <div class="loading-wrap"><div class="spinner"></div><div class="loading-text">데이터 불러오는 중...</div></div>
+      </div>
+    </div>
+
+    <!-- Leads -->
+    <div id="leads-view">
+      <div class="filter-bar">
+        <select class="filter-select" id="filter-rep" onchange="applyFilters()">
+          <option value="">전체 영업자</option>
+        </select>
+        <select class="filter-select" id="filter-status" onchange="applyFilters()">
+          <option value="">전체 영업상태</option>
+          <option>검토중</option>
+          <option>시작단계</option>
+          <option>계약예정</option>
+          <option>계약완료</option>
+          <option>관심없음</option>
+        </select>
+        <select class="filter-select" id="filter-country" onchange="applyFilters()">
+          <option value="">전체 희망국가</option>
+        </select>
+        <select class="filter-select" id="filter-category" onchange="applyFilters()">
+          <option value="">전체 카테고리</option>
+        </select>
+        <input class="filter-input" id="filter-search" type="text" placeholder="🔍 사업자명, 브랜드명 검색..." oninput="applyFilters()">
+        <span class="result-count" id="result-count">-</span>
+      </div>
+      <div id="leads-table-wrap">
+        <div class="loading-wrap"><div class="spinner"></div><div class="loading-text">데이터 불러오는 중...</div></div>
+      </div>
+    </div>
+
+    <!-- Recontact -->
+    <div id="recontact-view">
+      <div class="filter-bar">
+        <select class="filter-select" id="rct-filter-rep" onchange="applyRctFilters()">
+          <option value="">전체 영업자</option>
+        </select>
+        <select class="filter-select" id="rct-filter-status" onchange="applyRctFilters()">
+          <option value="">전체 재컨택 상태</option>
+          <option>제안</option>
+          <option>미팅</option>
+          <option>계약예정</option>
+          <option>계약완료</option>
+          <option>관심없음</option>
+          <option>세금계산서 발행</option>
+          <option>세금계산서 발행예정</option>
+        </select>
+        <span class="result-count" id="rct-result-count">-</span>
+      </div>
+      <div id="recontact-content">
+        <div class="loading-wrap"><div class="spinner"></div><div class="loading-text">데이터 불러오는 중...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLIENT_ID = '290837889339-t18456n79euqd6hkfr6jrv3mb5aj52k6.apps.googleusercontent.com';
+const SHEET_ID = '18wyT-kGHhQkRTnF8MY0nvur0l4VLBI5-qduXGmMsqI8';
+const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+
+let tokenClient, accessToken = null;
+let allLeads = [], allRct = [];
+let filteredLeads = [];
+let currentPage = 1;
+const PAGE_SIZE = 50;
+let sortCol = null, sortAsc = true;
+
+// ── Google Identity Services ──
+function loadGIS() {
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.onload = initGIS;
+  document.head.appendChild(s);
+}
+
+function initGIS() {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: async (resp) => {
+      if (resp.error) { alert('로그인 실패: ' + resp.error); return; }
+      accessToken = resp.access_token;
+      // get user info
+      try {
+        const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + accessToken }
+        });
+        const u = await r.json();
+        document.getElementById('user-name').textContent = u.name || u.email;
+      } catch(e) {}
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+      loadAllData();
+    }
+  });
+}
+
+function handleLogin() {
+  if (!tokenClient) { alert('잠시 후 다시 시도해주세요.'); return; }
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+// ── Fetch Sheets ──
+async function fetchSheet(range) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(range)}`;
+  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + accessToken } });
+  if (!r.ok) throw new Error(`API 오류: ${r.status} ${r.statusText}`);
+  const d = await r.json();
+  return d.values || [];
+}
+
+async function loadAllData() {
+  const btn = document.getElementById('sync-btn');
+  btn.textContent = '↻ 동기화중...';
+  btn.classList.add('loading');
+  try {
+    await Promise.all([loadMasterData(), loadRctData()]);
+    renderDashboard();
+    renderLeadsTable();
+    renderRecontact();
+  } catch(e) {
+    console.error(e);
+    showError('dashboard-content', e.message);
+  }
+  btn.textContent = '↻ 새로고침';
+  btn.classList.remove('loading');
+}
+
+async function loadMasterData() {
+  // Master Data sheet - read rows
+  const rows = await fetchSheet('Master Data!A1:T2000');
+  if (!rows.length) return;
+  const headers = rows[0];
+  allLeads = rows.slice(1).filter(r => r.length > 2).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = r[i] || '');
+    return obj;
+  });
+  populateFilters();
+}
+
+async function loadRctData() {
+  // Try to read _Rct list sheet
+  try {
+    const rows = await fetchSheet('_Rct list!A1:AJ2000');
+    if (!rows.length) return;
+    const headers = rows[0];
+    allRct = rows.slice(1).filter(r => r.length > 2).map(r => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = r[i] || '');
+      return obj;
+    });
+  } catch(e) {
+    // fallback: try reading from first Rct_* sheet
+    try {
+      const rows = await fetchSheet('Rct_박소현!A1:AC500');
+      if (rows.length) {
+        const headers = rows[0];
+        allRct = rows.slice(1).filter(r => r.length > 2).map(r => {
+          const obj = {};
+          headers.forEach((h, i) => obj[h] = r[i] || '');
+          return obj;
+        });
+      }
+    } catch(e2) { console.warn('Rct 시트 로드 실패', e2); }
+  }
+}
+
+// ── Filters Population ──
+function populateFilters() {
+  const reps = [...new Set(allLeads.map(l => l['담당자'] || l['상담영업자']).filter(Boolean))].sort();
+  const countries = [...new Set(allLeads.map(l => l['희망국가']).filter(Boolean))].sort();
+  const categories = [...new Set(allLeads.map(l => l['상품카테고리']).filter(Boolean))].sort();
+
+  fillSelect('filter-rep', reps);
+  fillSelect('filter-country', countries);
+  fillSelect('filter-category', categories);
+  fillSelect('rct-filter-rep', reps);
+}
+
+function fillSelect(id, values) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const first = el.options[0];
+  el.innerHTML = '';
+  el.appendChild(first);
+  values.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    el.appendChild(o);
+  });
+}
+
+// ── Dashboard ──
+function renderDashboard() {
+  const total = allLeads.length;
+  const byStatus = groupBy(allLeads, '영업상태');
+  const byCountry = groupBy(allLeads, '희망국가');
+  const byCategory = groupBy(allLeads, '상품카테고리');
+  const byRep = groupBy(allLeads, '담당자');
+
+  const contracted = (byStatus['계약완료'] || []).length;
+  const inProgress = (byStatus['계약예정'] || []).length + (byStatus['시작단계'] || []).length;
+  const reviewing = (byStatus['검토중'] || []).length;
+  const notInterested = (byStatus['관심없음'] || []).length;
+
+  // Top countries
+  const topCountries = Object.entries(byCountry).sort((a,b) => b[1].length - a[1].length).slice(0, 6);
+  const topCategories = Object.entries(byCategory).sort((a,b) => b[1].length - a[1].length).slice(0, 6);
+  const topReps = Object.entries(byRep).sort((a,b) => b[1].length - a[1].length).slice(0, 6);
+
+  const maxCountry = topCountries[0]?.[1].length || 1;
+  const maxCat = topCategories[0]?.[1].length || 1;
+  const maxRep = topReps[0]?.[1].length || 1;
+
+  document.getElementById('dashboard-content').innerHTML = `
+    <div class="section-title">대시보드 <small>Master Data 기준</small></div>
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">전체 리드</div>
+        <div class="kpi-value">${total.toLocaleString()}</div>
+        <div class="kpi-sub">누적 인입 건수</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">계약완료</div>
+        <div class="kpi-value">${contracted.toLocaleString()}</div>
+        <div class="kpi-sub">${total ? Math.round(contracted/total*100) : 0}% 전환율</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label">진행중</div>
+        <div class="kpi-value">${inProgress.toLocaleString()}</div>
+        <div class="kpi-sub">계약예정 + 시작단계</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">검토중</div>
+        <div class="kpi-value">${reviewing.toLocaleString()}</div>
+        <div class="kpi-sub">팔로업 필요</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">관심없음</div>
+        <div class="kpi-value">${notInterested.toLocaleString()}</div>
+        <div class="kpi-sub">드롭</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">재컨택 대상</div>
+        <div class="kpi-value">${allRct.length.toLocaleString()}</div>
+        <div class="kpi-sub">Rct 시트 기준</div>
+      </div>
+    </div>
+
+    <div class="section-title">영업 파이프라인</div>
+    <div class="pipeline-row">
+      ${pipelineStage('인입', total, '#4f7cff')}
+      ${pipelineStage('검토중', reviewing, '#7c5cfc')}
+      ${pipelineStage('시작단계', (byStatus['시작단계']||[]).length, '#f5c842')}
+      ${pipelineStage('계약예정', inProgress - (byStatus['시작단계']||[]).length, '#ff8c42')}
+      ${pipelineStage('계약완료', contracted, '#22c97a')}
+      ${pipelineStage('관심없음', notInterested, '#ff5c6a')}
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">희망국가 TOP 6</div>
+        <div class="bar-list">
+          ${topCountries.map(([k,v]) => barItem(k, v.length, maxCountry, '#4f7cff')).join('')}
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">상품카테고리 TOP 6</div>
+        <div class="bar-list">
+          ${topCategories.map(([k,v]) => barItem(k, v.length, maxCat, '#7c5cfc')).join('')}
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">영업담당자별 리드</div>
+        <div class="bar-list">
+          ${topReps.map(([k,v]) => barItem(k, v.length, maxRep, '#22c97a')).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function pipelineStage(label, count, color) {
+  return `<div class="pipeline-stage">
+    <div class="pipeline-label">${label}</div>
+    <div class="pipeline-count" style="color:${color}">${count.toLocaleString()}</div>
+    <div class="pipeline-sub">건</div>
+  </div>`;
+}
+
+function barItem(label, val, max, color) {
+  const pct = max > 0 ? Math.round(val/max*100) : 0;
+  return `<div class="bar-item">
+    <div class="bar-label"><span>${label || '미입력'}</span><span>${val}</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+// ── Leads Table ──
+function applyFilters() {
+  const rep = document.getElementById('filter-rep').value;
+  const status = document.getElementById('filter-status').value;
+  const country = document.getElementById('filter-country').value;
+  const category = document.getElementById('filter-category').value;
+  const search = document.getElementById('filter-search').value.toLowerCase();
+
+  filteredLeads = allLeads.filter(l => {
+    const repMatch = !rep || l['담당자'] === rep || l['상담영업자'] === rep;
+    const statusMatch = !status || l['영업상태'] === status;
+    const countryMatch = !country || l['희망국가'] === country;
+    const catMatch = !category || l['상품카테고리'] === category;
+    const searchMatch = !search || 
+      (l['사업자명'] || '').toLowerCase().includes(search) ||
+      (l['브랜드명'] || '').toLowerCase().includes(search) ||
+      (l['담당자'] || '').toLowerCase().includes(search);
+    return repMatch && statusMatch && countryMatch && catMatch && searchMatch;
+  });
+
+  currentPage = 1;
+  renderLeadsTable();
+}
+
+function renderLeadsTable() {
+  if (!filteredLeads.length && allLeads.length) {
+    filteredLeads = [...allLeads];
+  }
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageData = filteredLeads.slice(start, start + PAGE_SIZE);
+  const totalPages = Math.ceil(filteredLeads.length / PAGE_SIZE);
+
+  document.getElementById('result-count').textContent = `${filteredLeads.length.toLocaleString()}건`;
+
+  const statusColor = {
+    '계약완료': 'green', '계약예정': 'yellow', '검토중': 'blue',
+    '시작단계': 'orange', '관심없음': 'gray', '관심없': 'gray'
+  };
+
+  const rows = pageData.map(l => {
+    const sc = statusColor[l['영업상태']] || 'gray';
+    return `<tr>
+      <td class="bold">${l['사업자명'] || '-'}</td>
+      <td>${l['브랜드명'] || '-'}</td>
+      <td><span class="badge badge-${sc}">${l['영업상태'] || '-'}</span></td>
+      <td>${l['희망국가'] || '-'}</td>
+      <td>${l['상품카테고리'] || '-'}</td>
+      <td>${l['담당자'] || l['상담영업자'] || '-'}</td>
+      <td>${l['인입날짜'] || '-'}</td>
+      <td>${l['리드분류1'] || ''} ${l['리드분류2'] || ''}</td>
+      <td>${l['영업단계'] || '-'}</td>
+    </tr>`;
+  }).join('');
+
+  const pages = buildPagination(currentPage, totalPages);
+
+  document.getElementById('leads-table-wrap').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="sortLeads('사업자명')">사업자명 ↕</th>
+          <th>브랜드명</th>
+          <th onclick="sortLeads('영업상태')">영업상태 ↕</th>
+          <th onclick="sortLeads('희망국가')">희망국가 ↕</th>
+          <th>카테고리</th>
+          <th onclick="sortLeads('담당자')">담당자 ↕</th>
+          <th onclick="sortLeads('인입날짜')">인입날짜 ↕</th>
+          <th>리드분류</th>
+          <th>영업단계</th>
+        </tr></thead>
+        <tbody>${rows || '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text3)">검색 결과가 없습니다</td></tr>'}</tbody>
+      </table>
+      ${totalPages > 1 ? `<div class="pagination">${pages}</div>` : ''}
+    </div>
+  `;
+}
+
+function sortLeads(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = true; }
+  filteredLeads.sort((a, b) => {
+    const va = a[col] || '', vb = b[col] || '';
+    return sortAsc ? va.localeCompare(vb, 'ko') : vb.localeCompare(va, 'ko');
+  });
+  currentPage = 1;
+  renderLeadsTable();
+}
+
+function buildPagination(cur, total) {
+  let html = `<button class="page-btn" onclick="goPage(${cur-1})" ${cur===1?'disabled':''}>◀</button>`;
+  const range = 5;
+  let start = Math.max(1, cur - Math.floor(range/2));
+  let end = Math.min(total, start + range - 1);
+  if (end - start < range - 1) start = Math.max(1, end - range + 1);
+  if (start > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button><span style="color:var(--text3);font-size:12px">...</span>`;
+  for (let i = start; i <= end; i++) {
+    html += `<button class="page-btn ${i===cur?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  if (end < total) html += `<span style="color:var(--text3);font-size:12px">...</span><button class="page-btn" onclick="goPage(${total})">${total}</button>`;
+  html += `<button class="page-btn" onclick="goPage(${cur+1})" ${cur===total?'disabled':''}>▶</button>`;
+  return html;
+}
+
+function goPage(p) { currentPage = p; renderLeadsTable(); window.scrollTo(0,0); }
+
+// ── Recontact ──
+function applyRctFilters() {
+  renderRecontact();
+}
+
+function renderRecontact() {
+  const rep = document.getElementById('rct-filter-rep').value;
+  const status = document.getElementById('rct-filter-status').value;
+
+  let data = allRct.filter(r => {
+    const repMatch = !rep || r['담당자'] === rep || r['상담영업자'] === rep;
+    // Check any recontact status field
+    const statuses = [r['재컨택1 상태'], r['재컨택2 상태'], r['재컨택3 상태']].filter(Boolean);
+    const statusMatch = !status || statuses.some(s => s === status);
+    return repMatch && statusMatch;
+  });
+
+  document.getElementById('rct-result-count').textContent = `${data.length.toLocaleString()}건`;
+
+  if (!data.length) {
+    document.getElementById('recontact-content').innerHTML = `<div class="empty-state">재컨택 데이터가 없거나 시트 탭명을 확인해주세요.<br><small style="font-size:11px;color:var(--text3)">_Rct list 또는 Rct_박소현 탭을 확인합니다</small></div>`;
+    return;
+  }
+
+  // urgency: 완료여부가 없으면서 상태가 제안/미팅이면 urgent
+  const cards = data.slice(0, 200).map(r => {
+    const isContracted = r['완료여부'] === '완료' || r['완료여부'] === 'Y';
+    const rct1Status = r['재컨택1 상태'] || r['재컨택1상태'] || '';
+    const rct1Content = r['재컨택1 내용'] || r['재컨택1내용'] || '';
+    const rct2Status = r['재컨택2 상태'] || r['재컨택2상태'] || '';
+    const rct3Status = r['재컨택3 상태'] || r['재컨택3상태'] || '';
+
+    const urgency = isContracted ? 'normal' :
+      ['제안','미팅'].includes(rct1Status) ? 'urgent' :
+      rct1Status === '계약예정' ? 'soon' : 'normal';
+
+    const statusColor = (s) => {
+      if (!s) return 'gray';
+      if (['계약완료','세금계산서 발행'].includes(s)) return 'green';
+      if (['제안','미팅'].includes(s)) return 'red';
+      if (s === '계약예정') return 'yellow';
+      return 'gray';
+    };
+
+    return `<div class="rct-card ${urgency}">
+      <div class="rct-header">
+        <div>
+          <div class="rct-company">${r['사업자명'] || r['사업명'] || '-'}</div>
+          <div class="rct-uid">${r['UID'] || ''}</div>
+        </div>
+        ${isContracted ? '<span class="badge badge-green">완료</span>' : ''}
+      </div>
+      <div class="rct-body">
+        ${rct1Content ? `<div class="rct-row"><div class="rct-key">재컨택1</div><div class="rct-val">${rct1Content}</div></div>` : ''}
+        <div class="rct-status-row">
+          ${rct1Status ? `<span class="badge badge-${statusColor(rct1Status)}">1차: ${rct1Status}</span>` : ''}
+          ${rct2Status ? `<span class="badge badge-${statusColor(rct2Status)}">2차: ${rct2Status}</span>` : ''}
+          ${rct3Status ? `<span class="badge badge-${statusColor(rct3Status)}">3차: ${rct3Status}</span>` : ''}
+        </div>
+        ${r['완료 사유'] ? `<div class="rct-row"><div class="rct-key">사유</div><div class="rct-val">${r['완료 사유']}</div></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('recontact-content').innerHTML = `<div class="rct-grid">${cards}</div>`;
+}
+
+// ── Helpers ──
+function groupBy(arr, key) {
+  return arr.reduce((acc, item) => {
+    const k = item[key] || '미입력';
+    if (!acc[k]) acc[k] = [];
+    acc[k].push(item);
+    return acc;
+  }, {});
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.dashboard, #leads-view, #recontact-view').forEach(v => {
+    v.classList.remove('active');
+    v.style.display = 'none';
+  });
+  if (tab === 'dashboard') {
+    document.getElementById('dashboard-view').classList.add('active');
+    document.getElementById('dashboard-view').style.display = 'block';
+  } else if (tab === 'leads') {
+    document.getElementById('leads-view').classList.add('active');
+    document.getElementById('leads-view').style.display = 'block';
+    if (!filteredLeads.length) applyFilters();
+  } else if (tab === 'recontact') {
+    document.getElementById('recontact-view').classList.add('active');
+    document.getElementById('recontact-view').style.display = 'block';
+  }
+  document.querySelectorAll('.nav-tab')[
+    tab === 'dashboard' ? 0 : tab === 'leads' ? 1 : 2
+  ].classList.add('active');
+}
+
+function showError(containerId, msg) {
+  const el = document.getElementById(containerId);
+  if (el) el.innerHTML = `<div class="error-box">⚠️ 데이터 로드 실패: ${msg}<br><small>시트 공유 설정 또는 API 권한을 확인해주세요.</small></div>`;
+}
+
+// Init
+window.onload = () => {
+  // Show dashboard initially
+  document.getElementById('dashboard-view').style.display = 'block';
+  loadGIS();
+};
+</script>
+</body>
+</html>
